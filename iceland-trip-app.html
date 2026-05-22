@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="冰岛行程">
+<meta name="theme-color" content="#1A2B33">
+<title>冰岛行程 · Iceland</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --bg:#0E1A1F; --bg2:#13262D; --card:#172E36; --line:#23414A;
+    --txt:#EAF2F0; --txt2:#8FA9AD; --accent:#5FB7A1; --accent2:#7FD0C4;
+    --gold:#D9A441; --warn:#E0894A; --done:#5FB7A1;
+    --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    background:var(--bg); color:var(--txt); -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(76px + var(--safe-bot)); overflow-x:hidden;
+  }
+  .wrap{ max-width:480px; margin:0 auto; min-height:100vh; }
+
+  /* Header */
+  header{
+    padding:calc(var(--safe-top) + 28px) 22px 20px;
+    background:linear-gradient(165deg,#1B3640 0%,#0E1A1F 100%);
+    position:relative; overflow:hidden;
+  }
+  header::after{
+    content:""; position:absolute; right:-40px; top:-20px; width:180px; height:180px;
+    background:radial-gradient(circle,rgba(95,183,161,.12) 0%,transparent 70%);
+  }
+  .eyebrow{ font-size:11px; letter-spacing:3px; color:var(--accent); font-weight:600; text-transform:uppercase; }
+  h1{ font-size:30px; font-weight:700; margin:8px 0 4px; letter-spacing:-.5px; }
+  .sub{ font-size:13px; color:var(--txt2); }
+  .countdown{
+    margin-top:16px; display:inline-flex; align-items:baseline; gap:8px;
+    background:rgba(95,183,161,.1); border:1px solid rgba(95,183,161,.25);
+    padding:8px 16px; border-radius:99px;
+  }
+  .countdown b{ font-size:20px; color:var(--accent2); font-weight:700; }
+  .countdown span{ font-size:12px; color:var(--txt2); }
+
+  /* 一级页面组 */
+  .pgroup{ display:none; padding:18px 16px 30px; animation:fade .3s; }
+  .pgroup.active{ display:block; }
+  @keyframes fade{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  /* 二级 tab（页面顶部）*/
+  .subtabs{
+    display:flex; gap:8px; margin-bottom:18px; position:sticky; top:0;
+    background:var(--bg); padding:6px 0 10px; z-index:40;
+  }
+  .subtab{
+    flex:1; text-align:center; padding:9px 4px; font-size:13px; font-weight:600;
+    color:var(--txt2); border-radius:10px; cursor:pointer; transition:.2s;
+    background:var(--card); border:1px solid var(--line);
+  }
+  .subtab.active{ background:var(--accent); color:#0E1A1F; border-color:var(--accent); }
+  .subpage{ display:none; animation:fade .25s; }
+  .subpage.active{ display:block; }
+
+  /* 底部一级导航 */
+  .bnav{
+    position:fixed; left:0; right:0; bottom:0; max-width:480px; margin:0 auto;
+    display:flex; background:rgba(19,38,45,.97); backdrop-filter:blur(16px);
+    border-top:1px solid var(--line); z-index:80;
+    padding:8px 0 calc(8px + var(--safe-bot));
+  }
+  .bn{
+    flex:1; background:none; border:none; cursor:pointer; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--txt2); font-size:11px; padding:5px 0; transition:.15s;
+  }
+  .bn .bi{ font-size:20px; line-height:1; }
+  .bn.active{ color:var(--accent2); }
+
+  /* Overview cards */
+  .ov-card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:16px; margin-bottom:12px; position:relative; overflow:hidden;
+  }
+  .ov-card .ic{ font-size:20px; margin-bottom:8px; display:block; }
+  .ov-card h3{ font-size:14px; margin-bottom:6px; color:var(--accent2); }
+  .ov-card p{ font-size:13px; color:var(--txt2); line-height:1.65; }
+  .ov-card .badge{
+    position:absolute; top:14px; right:14px; font-size:10px; font-weight:700;
+    background:rgba(95,183,161,.15); color:var(--done); padding:3px 9px; border-radius:99px;
+  }
+
+  /* Day card */
+  .day{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    margin-bottom:12px; overflow:hidden;
+  }
+  .day-h{
+    padding:15px 16px; cursor:pointer; display:flex; align-items:center; gap:12px;
+    position:relative;
+  }
+  .day-date{
+    font-size:11px; font-weight:700; color:var(--accent); letter-spacing:1px;
+    min-width:64px;
+  }
+  .day-t{ flex:1; font-size:15px; font-weight:600; }
+  .day-pace{ font-size:10px; color:var(--txt2); background:var(--bg2); padding:3px 8px; border-radius:99px; }
+  .chev{ color:var(--txt2); font-size:13px; transition:.25s; margin-left:4px; }
+  .day.open .chev{ transform:rotate(90deg); }
+  .day-body{
+    max-height:0; overflow:hidden; transition:max-height .35s ease;
+  }
+  .day.open .day-body{ max-height:1400px; }
+  .day-inner{ padding:0 16px 16px; border-top:1px solid var(--line); margin-top:0; padding-top:14px; }
+  .imgrow{
+    display:flex; gap:8px; overflow-x:auto; margin:0 -16px 14px; padding:0 16px 2px;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  }
+  .imgrow::-webkit-scrollbar{ display:none; }
+  .slot{
+    position:relative; flex:0 0 auto; width:170px; height:120px; border-radius:12px;
+    overflow:hidden; background:var(--bg2); border:1.5px dashed var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; transition:.2s;
+  }
+  .slot:active{ transform:scale(.97); }
+  .slot.filled{ border-style:solid; border-color:var(--line); }
+  .slot img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .slot .ph{ text-align:center; padding:8px; pointer-events:none; }
+  .slot .ph .plus{ font-size:22px; color:var(--accent); margin-bottom:5px; }
+  .slot .ph .lbl{ font-size:11px; color:var(--txt2); line-height:1.4; }
+  .slot.filled .ph{ display:none; }
+  .slot .cap{
+    position:absolute; left:0; right:0; bottom:0; padding:14px 9px 6px;
+    font-size:10.5px; color:#fff; font-weight:600; pointer-events:none;
+    background:linear-gradient(transparent,rgba(0,0,0,.7)); opacity:0;
+  }
+  .slot.filled .cap{ opacity:1; }
+  .slot .del{
+    position:absolute; top:6px; right:6px; width:22px; height:22px; border-radius:50%;
+    background:rgba(0,0,0,.55); color:#fff; font-size:13px; display:none;
+    align-items:center; justify-content:center; z-index:3;
+  }
+  .slot.filled .del{ display:flex; }
+  .ln{ display:flex; gap:12px; margin-bottom:10px; font-size:13px; line-height:1.6; }
+  .ln-l{ min-width:62px; color:var(--accent2); font-weight:600; font-size:12px; flex-shrink:0; }
+  .ln-c{ flex:1; color:var(--txt); }
+  .tag{ display:inline-block; font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; margin-left:6px; }
+  .t-ok{ background:rgba(95,183,161,.16); color:var(--done); }
+  .t-tbd{ background:rgba(224,137,74,.16); color:var(--warn); }
+  .detail{
+    background:var(--bg2); border-radius:10px; padding:11px 13px; margin-top:8px;
+    font-size:12px; color:var(--txt2); line-height:1.75;
+  }
+  .detail b{ color:var(--txt); }
+
+  /* Todo */
+  .filter{ display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+  .fbtn{
+    font-size:12px; padding:7px 13px; border-radius:99px; background:var(--card);
+    border:1px solid var(--line); color:var(--txt2); cursor:pointer; transition:.2s;
+  }
+  .fbtn.on{ background:var(--accent); color:#0E1A1F; border-color:var(--accent); font-weight:600; }
+  .todo-grp{ margin-bottom:22px; }
+  .grp-h{ font-size:12px; font-weight:700; color:var(--txt2); letter-spacing:1px;
+    text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .grp-h .dot{ width:8px; height:8px; border-radius:50%; }
+  .todo{
+    background:var(--card); border:1px solid var(--line); border-radius:13px;
+    padding:13px; margin-bottom:8px; display:flex; gap:11px; cursor:pointer;
+    transition:.15s;
+  }
+  .todo:active{ transform:scale(.99); }
+  .todo.done{ opacity:.45; }
+  .cb{
+    width:20px; height:20px; border-radius:6px; border:2px solid var(--line);
+    flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center;
+    transition:.15s; font-size:12px; color:transparent;
+  }
+  .todo.done .cb{ background:var(--accent); border-color:var(--accent); color:#0E1A1F; }
+  .todo-b{ flex:1; min-width:0; }
+  .todo-t{ font-size:13.5px; font-weight:600; line-height:1.45; }
+  .todo.done .todo-t{ text-decoration:line-through; }
+  .todo-n{ font-size:12px; color:var(--txt2); margin-top:4px; line-height:1.55; }
+  .todo-urgent{ border-color:rgba(224,137,74,.5); }
+  .todo-urgent .todo-t{ color:var(--warn); }
+
+  .prog-wrap{ background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:15px 16px; margin-bottom:18px; }
+  .prog-top{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:10px; }
+  .prog-top b{ color:var(--accent2); }
+  .prog-bar{ height:6px; background:var(--bg2); border-radius:3px; overflow:hidden; }
+  .prog-fill{ height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2));
+    border-radius:3px; transition:width .4s; }
+
+  /* Info page */
+  .info-sec{ margin-bottom:20px; }
+  .info-sec h3{ font-size:13px; color:var(--accent2); margin-bottom:10px; letter-spacing:.5px; }
+  .info-row{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:13px 15px; margin-bottom:8px; display:flex; justify-content:space-between;
+    gap:12px; font-size:13px;
+  }
+  .info-row .k{ color:var(--txt2); flex-shrink:0; }
+  .info-row .v{ text-align:right; font-weight:600; }
+  .info-row a{ color:var(--accent2); text-decoration:none; }
+  .note{ font-size:12px; color:var(--txt2); line-height:1.7; padding:4px 2px; }
+
+  .hint{
+    background:rgba(95,183,161,.08); border:1px dashed rgba(95,183,161,.3);
+    border-radius:12px; padding:13px 15px; font-size:12px; color:var(--txt2);
+    line-height:1.7; margin-bottom:16px;
+  }
+  .hint b{ color:var(--accent2); }
+
+  /* Memo page */
+  .memo-h{ font-size:14px; color:var(--accent2); margin:6px 2px 12px; letter-spacing:.5px; }
+  .kcard{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:6px 16px; margin-bottom:10px;
+  }
+  .krow{
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding:12px 0; border-bottom:1px solid var(--line); font-size:13px;
+  }
+  .krow:last-child{ border-bottom:none; }
+  .kk{ color:var(--txt2); flex-shrink:0; }
+  .kv{ text-align:right; font-weight:600; line-height:1.5; }
+  .kv.kbig{ font-size:20px; color:var(--accent2); }
+  .kin{
+    background:var(--bg2); border:1px solid var(--line); color:var(--txt);
+    border-radius:8px; padding:7px 10px; font-size:13px; text-align:right;
+    width:140px; font-family:inherit;
+  }
+  .kin:focus{ outline:none; border-color:var(--accent); }
+  .exp-sum{
+    display:flex; gap:10px; margin-bottom:12px;
+  }
+  .exp-sum>div{
+    flex:1; background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:13px; text-align:center;
+  }
+  .es-l{ display:block; font-size:11px; color:var(--txt2); margin-bottom:5px; }
+  .exp-sum b{ font-size:18px; color:var(--accent2); }
+  .exp-item{
+    display:flex; align-items:center; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:11px; padding:12px 13px; margin-bottom:7px;
+    font-size:13px;
+  }
+  .exp-item .en{ flex:1; }
+  .exp-item .ea{ font-weight:600; color:var(--accent2); }
+  .exp-item .ex{
+    width:22px; height:22px; border-radius:50%; background:var(--bg2);
+    color:var(--txt2); display:flex; align-items:center; justify-content:center;
+    font-size:12px; flex-shrink:0;
+  }
+  .exp-item.pre .en::after{
+    content:"估"; font-size:9px; background:rgba(217,164,65,.18); color:var(--gold);
+    padding:1px 5px; border-radius:99px; margin-left:7px; vertical-align:middle;
+  }
+  .exp-add{ display:flex; gap:7px; margin-top:12px; }
+  .exp-add input{
+    background:var(--card); border:1px solid var(--line); color:var(--txt);
+    border-radius:10px; padding:11px 12px; font-size:13px; font-family:inherit;
+  }
+  .exp-add #ex_name{ flex:1; min-width:0; }
+  .exp-add #ex_amt{ width:90px; }
+  .exp-add input:focus{ outline:none; border-color:var(--accent); }
+  .exp-add button{
+    background:var(--accent); color:#0E1A1F; border:none; border-radius:10px;
+    padding:0 18px; font-size:14px; font-weight:700; font-family:inherit;
+  }
+
+  /* 每日检查 */
+  .chkbox{
+    background:rgba(217,164,65,.07); border:1px solid rgba(217,164,65,.25);
+    border-radius:11px; padding:11px 13px; margin-bottom:13px;
+  }
+  .chkbox .ct{ font-size:11px; font-weight:700; color:var(--gold);
+    letter-spacing:.5px; margin-bottom:8px; }
+  .chkitem{
+    display:flex; gap:9px; align-items:flex-start; padding:5px 0;
+    font-size:12.5px; cursor:pointer; line-height:1.5;
+  }
+  .chkitem .cc{
+    width:17px; height:17px; border-radius:5px; border:2px solid rgba(217,164,65,.4);
+    flex-shrink:0; margin-top:1px; display:flex; align-items:center;
+    justify-content:center; font-size:11px; color:transparent; transition:.15s;
+  }
+  .chkitem.on .cc{ background:var(--gold); border-color:var(--gold); color:#0E1A1F; }
+  .chkitem.on span{ text-decoration:line-through; color:var(--txt2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">ICELAND · 2026</div>
+    <h1>冰岛行程</h1>
+    <div class="sub">9月25日 – 10月4日 · 2人自驾</div>
+    <div class="countdown"><b id="cd">–</b><span>天后出发</span></div>
+  </header>
+
+  <!-- ===== 一级：出行（含二级 行程/待办）===== -->
+  <div class="pgroup active" id="g_trip">
+    <div class="subtabs">
+      <div class="subtab active" data-s="trip">行程</div>
+      <div class="subtab" data-s="todo">待办</div>
+    </div>
+    <div class="subpage active" id="trip">
+      <div id="days"></div>
+    </div>
+    <div class="subpage" id="todo">
+      <div class="prog-wrap">
+        <div class="prog-top"><span>完成进度</span><b><span id="dn">0</span> / <span id="tt">0</span></b></div>
+        <div class="prog-bar"><div class="prog-fill" id="pf" style="width:0"></div></div>
+      </div>
+      <div class="hint">点击勾选完成。进度自动保存在这台手机上，下次打开还在。</div>
+      <div id="todos"></div>
+    </div>
+  </div>
+
+  <!-- ===== 一级：花费 ===== -->
+  <div class="pgroup" id="g_exp">
+    <h3 class="memo-h">💰 花费记录</h3>
+    <div class="exp-sum">
+      <div><span class="es-l">已记总额</span><b id="exp_total">¥0</b></div>
+      <div><span class="es-l">人均</span><b id="exp_avg">¥0</b></div>
+    </div>
+    <div id="exp_list"></div>
+    <div class="exp-add">
+      <input id="ex_name" placeholder="项目，如 加油" autocomplete="off">
+      <input id="ex_amt" type="number" inputmode="decimal" placeholder="¥金额" autocomplete="off">
+      <button id="ex_btn">加</button>
+    </div>
+    <p class="note" style="margin:10px 2px 0">预填为估算值，可点项目右侧 ✕ 删除或重填。仅记录在本机。</p>
+  </div>
+
+  <!-- ===== 一级：更多（含二级 备忘/信息）===== -->
+  <div class="pgroup" id="g_more">
+    <div class="subtabs">
+      <div class="subtab active" data-s="memo">备忘</div>
+      <div class="subtab" data-s="info">信息</div>
+    </div>
+
+    <div class="subpage active" id="memo">
+      <h3 class="memo-h">🆘 关键信息卡</h3>
+      <div class="kcard">
+        <div class="krow"><span class="kk">租车订单</span><span class="kv">Lotus #156303</span></div>
+        <div class="krow"><span class="kk">Lotus 24h 救援</span><span class="kv">+354 787 4444</span></div>
+        <div class="krow"><span class="kk">保险</span><span class="kv">蚂蚁保·无忧保<br>申根游 60万版 · 2人</span></div>
+        <div class="krow"><span class="kk">保单号</span><span class="kv"><input class="kin" id="m_pol" placeholder="买后填写" autocomplete="off"></span></div>
+        <div class="krow"><span class="kk">冰岛报警/急救</span><span class="kv kbig">112</span></div>
+        <div class="krow"><span class="kk">中国驻冰岛使馆</span><span class="kv">+354 552 6751</span></div>
+        <div class="krow"><span class="kk">使馆领保(24h)</span><span class="kv">+86 10 12308</span></div>
+      </div>
+      <p class="note" style="margin:-4px 2px 22px">填写的内容只保存在这台手机本地，不会上传。</p>
+
+      <h3 class="memo-h">📄 预订凭证</h3>
+      <p class="note" style="margin:0 2px 12px">点击上传订单截图，本地保存、断网可看。轮渡/船游登船需出示凭证。</p>
+      <div class="imgrow" id="vouchers"></div>
+      <div style="height:8px"></div>
+    </div>
+
+    <div class="subpage" id="info">
+      <div class="info-sec">
+        <h3>核心预订</h3>
+        <div class="info-row"><span class="k">机票</span><span class="v">PEK⇄KEF<br>CA877+FI217 / FI306+CA912</span></div>
+        <div class="info-row"><span class="k">租车</span><span class="v">Jeep Compass 4x4<br>Lotus #156303 · Platinum</span></div>
+        <div class="info-row"><span class="k">取/还车</span><span class="v">9/26 10:00 取<br>10/3 20:00 还</span></div>
+        <div class="info-row"><span class="k">轮渡</span><span class="v">Herjólfur 往返<br>10/1 10:45 / 10/2 14:30</span></div>
+        <div class="info-row"><span class="k">船游</span><span class="v">Zodiac 冰河湖<br>9/29 11:00 · 33,200 ISK</span></div>
+        <div class="info-row"><span class="k">保险</span><span class="v">蚂蚁保·无忧保<br>申根游 60万版 · 2人</span></div>
+      </div>
+      <div class="info-sec">
+        <h3>常用工具</h3>
+        <div class="info-row"><span class="k">路况</span><span class="v"><a href="https://www.road.is" target="_blank">road.is</a></span></div>
+        <div class="info-row"><span class="k">天气</span><span class="v"><a href="https://www.vedur.is" target="_blank">vedur.is</a></span></div>
+        <div class="info-row"><span class="k">安全</span><span class="v"><a href="https://safetravel.is" target="_blank">safetravel.is</a></span></div>
+        <div class="info-row"><span class="k">轮渡</span><span class="v"><a href="https://www.herjolfur.is" target="_blank">herjolfur.is</a></span></div>
+        <div class="info-row"><span class="k">极光</span><span class="v">My Aurora Forecast</span></div>
+        <div class="info-row"><span class="k">停车</span><span class="v">Parka App</span></div>
+      </div>
+      <div class="info-sec">
+        <h3>关于这个 App</h3>
+        <p class="note">这是一个网页 App。在 Safari/Chrome 里点"分享 → 添加到主屏幕"，就会变成一个图标，像真 App 一样打开，无需联网即可查看行程和待办。勾选状态保存在本机。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部一级导航 -->
+  <nav class="bnav">
+    <button class="bn active" data-p="g_trip"><span class="bi">🗺</span><span>出行</span></button>
+    <button class="bn" data-p="g_exp"><span class="bi">💰</span><span>花费</span></button>
+    <button class="bn" data-p="g_more"><span class="bi">☰</span><span>更多</span></button>
+  </nav>
+
+</div>
+
+<script>
+// ===== 数据 =====
+const DAYS = [
+  {d:"9/25",t:"抵达冰岛",p:"很轻松",rows:[
+    ["航班","PEK 13:20 → CPH 17:05（CA877）→ CPH 22:35 → KEF 23:50（FI217）"],
+    ["住宿","Konvin Hotel by Reykjavik Keflavik Airport（机场康文酒店）|ok|"],
+    ["备注","这天只睡觉，不安排任何行程"],
+    ["__detail","<b>🏨 Konvin Hotel by Reykjavik Keflavik Airport</b><br>· 9/25 14:00 后入住 → 9/26 退房<br>· KEF 机场附近，落地后短驳即可<br>· ¥1,321.06（含部分税费）+ 到店另付 ISK 800（约 ¥44）<br>· 9/22 01:00 前可免费取消"]]},
+  {d:"9/26",t:"取车 + 进入南岸",p:"中等",chk:["查 road.is 确认 F225 是否开放","取车时拍照记录车身已有划痕","存好 Lotus 取车确认邮件"],slots:["Háifoss 瀑布","Seljalandsfoss 瀑布","Gjáin 峡谷绿洲"],rows:[
+    ["10:00","Lotus 柜台取车（Flugvellir 6, 230 Keflavik · 机场免费 shuttle 接送）"],
+    ["主线","Háifoss 海福斯瀑布 + Gjáin 吉亚因峡谷绿洲（视 F225 路况而定）"],
+    ["备选","Seljalandsfoss + Gljúfrabúi 秘境瀑布（路况差时切换）"],
+    ["住宿","Loa's Nest（2 晚 9/26–9/28）|ok|"],
+    ["提醒","不要硬冲 Háifoss，第一天核心是顺利进入状态"],
+    ["__detail","<b>🏨 Loa's Nest</b><br>· 9/26 – 9/28（2 晚）<br>· 地址：Árbæjarhellir 271, 851 海拉<br>· 入住 17:00–23:30 / 退房 7:00–11:00<br>· ¥2,466.22（€312.98）<br>· 9/22 23:59 前免费取消（入住前 3 天）<br>· <b>到店时间需通知房东</b>，方便接待"]]},
+  {d:"9/27",t:"维克镇南岸三连",p:"偏长但可控",chk:["查 vedur.is 看 Dyrhólaey 风力","黑沙滩远离海浪，注意安全警示牌"],slots:["Dyrhólaey 海角","尤达洞穴","Reynisfjara 黑沙滩"],rows:[
+    ["主线","Vík 维克镇午餐 → Dyrhólaey 迪霍拉里海角 → Hjörleifshöfði 尤达洞穴 → Reynisfjara 黑沙滩"],
+    ["可删","Seljalandsfoss / Gljúfrabúi（前一天没去就这天补）；Dyrhólaey 视风力决定"],
+    ["住宿","Loa's Nest（连住第 2 晚）|ok|"],
+    ["提醒","天气差就删 Dyrhólaey，黑沙滩浪大注意安全警示牌"]]},
+  {d:"9/28",t:"羽毛峡谷 + 转场冰川区",p:"中等偏轻松",slots:["Fjaðrárgljúfur 羽毛峡谷"],rows:[
+    ["主线","Fjaðrárgljúfur 羽毛峡谷 → 入住冰川区"],
+    ["可删","下午酒店周边散步 / 冰川舌散步"],
+    ["住宿","Fosshotel Glacier Lagoon 冰川泻湖福斯酒店（2 晚 9/28–9/30）|ok|"],
+    ["提醒","过渡日，不要再塞高强度项目；羽毛峡谷停车需关注是否需预约 |tbd|"],
+    ["__detail","<b>🏨 Fosshotel Glacier Lagoon（冰川泻湖福斯酒店）</b><br>· 9/28 – 9/30（2 晚）<br>· 冰岛高档酒店榜 No.1<br>· 入住 15:00–23:00<br>· ¥5,731.91（含税费）· 离店后扣款<br>· 9/26 16:00 前可免费取消"]]},
+  {d:"9/29",t:"冰河湖船游 + 蝙蝠山",p:"中等",chk:["10:30 前到 Zodiac Trailer check-in","带好船游 voucher（手机/打印）","备好抓绒+冲锋衣+帽子围脖手套","Stokksnes 门票带现金约 1000 ISK/人"],slots:["Jökulsárlón 冰河湖","Diamond Beach 钻石沙滩","Stokksnes 蝙蝠山"],rows:[
+    ["10:00","从 Fosshotel 出发去冰河湖（10–15 分钟车程）"],
+    ["10:30","Zodiac Trailer (cafeteria 旁) Check-in |ok|"],
+    ["11:00","Zodiac 冰河湖船游 11:00–12:15 |ok|"],
+    ["12:15+","Diamond Beach 钻石沙滩 → Höfn 霍芬镇午餐 → Stokksnes 蝙蝠山（黄金光线 16:00–18:00）"],
+    ["住宿","Fosshotel Glacier Lagoon（连住第 2 晚）|ok|"],
+    ["__detail","<b>船游执行细节：</b><br>· Check-in：Zodiac Trailer（cafeteria 咖啡馆旁），出发前 30 分钟必到<br>· 凭证手机出示 PDF 或打印件，到 ticket office 换正式船票<br>· 停车：景区入口免费，导航搜 'Jökulsárlón Glacier Lagoon Boat Tours'<br>· 取消：24h 前免费，天气取消 100% 退款<br>· 装备：会发防水服，里面穿抓绒+冲锋衣，戴帽子围脖手套<br>· Stokksnes 门票约 1,000 ISK/人，Viking Café 现场付"]]},
+  {d:"9/30",t:"峡谷徒步 + 回撤",p:"偏长",chk:["查 safetravel.is 看徒步警告","查 vedur.is 看天气","二选一决策：雨天/差→Skaftafell","穿防水登山鞋，带登山杖"],slots:["Múlagljúfur 穆拉峡谷","Skaftafell · Svartifoss"],rows:[
+    ["主线","Múlagljúfur 穆拉峡谷 / Skaftafell 斯卡夫塔山 二选一 → 下午回撤至 Hestheimar"],
+    ["原则","二选一，不要两个都做。出发前一天看天气和路况再决定"],
+    ["住宿","Hestheimar 海斯埃玛尔酒店 |ok|"],
+    ["__detail","<b>徒步二选一对比：</b><br><br><b>Múlagljúfur 穆拉峡谷</b><br>· 往返 3.8/6km · 1.5–2.5h<br>· Hangandifoss 瀑布(123m)+峡谷冰川<br>· 自然小径无标记，泥泞，2处溪流，悬崖无护栏<br>· 仅停车场，Parka app 付费<br>· 导航坐标 63.9886667, -16.3971589<br>· 秋季风险<b>高</b>（雨天湿滑危险）<br><br><b>Skaftafell · Svartifoss 黑瀑布</b><br>· 往返 3km · 1.5–2h<br>· 玄武岩柱黑瀑布+2小瀑布+秋季金桦<br>· 维护好的步道台阶，路标清晰<br>· 访客中心+厕所+咖啡厅<br>· 1,040 ISK/天，搜 'Skaftafell Visitor Center'<br>· 秋季风险<b>低</b><br><br><b>决策：</b>雨天/天气差→Skaftafell；晴朗→看偏好。都需防水登山鞋+冲锋衣+登山杖。当天查 safetravel.is 和 vedur.is"],
+    ["__detail","<b>🏨 Hestheimar 海斯埃玛尔酒店</b><br>· 9/30 – 10/1（1 晚）<br>· 地址：Hestheimar, 851 海拉<br>· 入住 15:00–22:00 / 退房 7:00–11:00<br>· ¥1,382.91（€175.50，含停车）· Genius 10% 优惠<br>· 9/24 23:59 前可免费取消（入住前 5 天）"]]},
+  {d:"10/1",t:"轮渡上西人岛",p:"中等",chk:["出发前查 herjolfur.is 确认港口/班次","10:15 前到 Landeyjahöfn 完成 check-in","带好轮渡 voucher","易晕船提前 30–60 分钟服药"],slots:["西人岛风光","孤独房屋"],rows:[
+    ["9:45","从 Hestheimar 出发开往 Landeyjahöfn 码头（约 1 小时车程）"],
+    ["10:15","到达码头，最迟 10:15 完成 check-in（出发前 30 分钟，硬性规定）"],
+    ["10:45","Herjólfur 轮渡（带车）→ Vestmannaeyjar 11:20 到 |ok|"],
+    ["岛上","Eldheimar 博物馆、Skansinn 海港、Stórhöfði 海雀海岬、孤独房屋观景"],
+    ["住宿","Hotel Vestmannaeyjar 韦斯特曼伊雅尔酒店 ⭐⭐⭐ |ok|"],
+    ["__detail","<b>轮渡细节（去程）：</b><br>· 港口 Landeyjahöfn，从 Hestheimar 约 1 小时<br>· Check-in 出发前 30 分钟，所有票扫码上船<br>· 手机 PDF 或打印件到柜台换登船票<br>· 改签：购买后 2h 内免费；出发前 2h 改签收费<br>· <b>天气备案</b>：海况差可能改 Þorlákshöfn 港（多 2h 车程），当天早上查 herjolfur.is"],
+    ["__detail","<b>🏨 Hotel Vestmannaeyjar（韦斯特曼伊雅尔酒店）⭐⭐⭐</b><br>· 10/1 – 10/2（1 晚）<br>· 地址：Vestmannabraut 28, 900 韦斯特曼纳埃亚尔<br>· 入住 14:00–24:00 / 退房 7:00–11:00<br>· ¥1,978.62（€251.10）· <b>含早餐 + 停车 + 高速网络</b><br>· Genius 10% 优惠<br>· 9/28 23:59 前可免费取消（入住前 2 天）"]]},
+  {d:"10/2",t:"轮渡返陆 + 回雷市",p:"轻松",chk:["出发前查 herjolfur.is 确认港口/班次","14:00 前完成 check-in","退房前清点物品"],rows:[
+    ["早上","岛上自由活动，13:00 前退房去码头"],
+    ["14:00","最迟 14:00 完成 check-in（出发前 30 分钟）"],
+    ["14:30","Herjólfur 轮渡 → Landeyjahöfn 15:10 到 |ok|"],
+    ["15:10","直接开车回雷克雅未克（约 1.5 小时）"],
+    ["17:00+","酒店 check-in，老港 / Grandi 区散步、彩色房屋拍照、晚餐"],
+    ["住宿","Hotel Reykjavík Grand ⭐⭐⭐⭐ |ok|"],
+    ["__detail","<b>轮渡细节（回程）：</b><br>· 港口 Vestmannaeyjar（岛上小镇内），办公室 06:30–21:00<br>· Check-in 出发前 30 分钟，手机 PDF 或打印件均可<br>· 当天早上确认 herjolfur.is 班次/港口变更<br>· 易晕船提前 30–60 分钟服药<br><br><b>回雷市后：</b>已决定不去温泉。推荐老港、Grandi 彩色渔民小屋、Hallgrímskirkja 周边。晚餐 Sea Baron 龙虾汤。KP≥3 可去 Grótta 灯塔追极光"],
+    ["__detail","<b>🏨 Hotel Reykjavík Grand ⭐⭐⭐⭐</b><br>· 10/2 – 10/3（1 晚）<br>· 地址：Sigtún 28, 雷克雅未克 105<br>· 入住 15:00–24:00 / 退房 12:00 前<br>· ¥1,666.50（ISK 30,326）<br>· 9/29 23:59 前可免费取消（入住前 2 天）<br>· 联系电话：+354 514 8018"]]},
+  {d:"10/3",t:"雷市自由日 + 夜宿机场",p:"很轻松",chk:["还车前给车身拍照留证","加满油再还车（避免高价代加油费）","确认带走所有车内物品","值机/安检证件准备好"],slots:["雷市老港 / Grandi","Laugavegur 购物街"],rows:[
+    ["主线","Laugavegur 劳加维格购物街 → 老港 → Grandi 格兰迪艺术区 → 晚餐"],
+    ["20:00","KEF 机场还车（柜台还车，shuttle 回航站楼）"],
+    ["夜宿","机场过夜（无酒店）"],
+    ["提醒","购物吃饭安排在白天，傍晚预留还车时间。前一天逛过老港 Grandi 的话，今天多留时间在 Laugavegur 购物"]]},
+  {d:"10/4",t:"离境",p:"很轻松",rows:[
+    ["07:35","KEF → ARN 阿兰达（FI306）"],
+    ["19:10","ARN → PEK（CA912）"],
+    ["10/5","09:40 抵达北京 PEK"],
+    ["提醒","建议至少 05:00 完成值机，旺季安检慢"]]}
+];
+
+const TODOS = [
+  ["已完成","done","预订机票","9/25 出发，10/4 离境",0],
+  ["已完成","done","预订所有酒店","9 晚住宿全部确认",0],
+  ["已完成","done","预订租车","Lotus Jeep Compass 4x4，Platinum 全险 #156303",0],
+  ["已完成","done","确认保险含 GP/SAAP/SCDW","Platinum 全部包含",0],
+  ["已完成","done","预订西人岛轮渡","Herjólfur 往返 + 车票",0],
+  ["已完成","done","预订冰河湖船游","Zodiac 9/29 11:00",0],
+  ["已完成","done","决定不去 Hvammsvík 温泉","改为直接回雷市",0],
+  ["已完成","done","购买旅游保险","蚂蚁保·无忧保 申根游 60万版 2人",0],
+
+  ["签证·本周","visa","⚠️ 检查护照有效期及空白页","有效期需覆盖到 2026/1/4 之后；至少 2 张空白签证页；不满足立刻办新护照（约 7–10 工作日）",1],
+  ["签证·5-6月","visa","备齐基础材料","白底彩照(35×45)、户口本、身份证复印件、6个月银行流水、资产证明",0],
+  ["签证·5-6月","visa","公司开在职证明+准假信","需盖章英文版，含薪资职位在职时长；另需营业执照复印件",0],
+  ["签证·6月初","visa","对比 2–3 家中介确定服务方","看资质口碑、签证费vs服务费明细，要专门做冰岛签证的",0],
+  ["签证·6月中","visa","VFS Global 官网预约签证中心","北京：朝阳区光华路9号SOHO二期A座B1。约7月初时段，旺季早约",0],
+  ["签证·7月初","visa","递交签证申请 + 录指纹","本人到场带齐材料，现场录指纹（5年内有申根指纹可豁免）",0],
+  ["签证·7月底","visa","等待出签（约15工作日）","护照在签证中心，期间不要出国",0],
+
+  ["1–3个月","m13","预约羽毛峡谷停车位","旺季停车管制，官网预约时段。9月末有时解禁但提前查更稳",0],
+  ["1–3个月","m13","预订西人岛岛内活动(可选)","Eldheimar 博物馆、Stórhöfði 海雀海岬，想参加 tour 可提前订",0],
+  ["1–3个月","m13","办理冰岛 SIM 卡或漫游","Siminn/Nova，KEF 到达厅有售约 2000–3000 ISK；或开通新加坡冰岛漫游",0],
+  ["1–3个月","m13","收 Lotus 邮件后看取车流程","你选柜台取车，确认柜台位置",0],
+
+  ["2–4周","w24","查 road.is 了解 F225 状态","9月末可能关闭，提前定 Day 1 方案",0],
+  ["2–4周","w24","下载离线地图","Maps.me/Google 离线，重点南岸+东部冰川区",0],
+  ["2–4周","w24","下载 Veður 天气 App","冰岛官方气象，预测精度高",0],
+  ["2–4周","w24","下载 AllTrails App","9/30 徒步导航（Múlagljúfur 路标少必备）",0],
+  ["2–4周","w24","下载 Parka App","景点停车付费（Skaftafell 等）",0],
+  ["2–4周","w24","极光预报 App 设提醒","My Aurora Forecast，KP≥3 提醒",0],
+  ["2–4周","w24","确认酒店 check-in 安排","重点 Loa's Nest 自助入住流程",0],
+  ["2–4周","w24","兑换少量冰岛克朗","约 SGD 50–80。Stokksnes 门票等需现金",0],
+
+  ["前1周","wk1","实时查 road.is 定 Day 1","开放走 Háifoss，关闭切 Seljalandsfoss",0],
+  ["前1周","wk1","查 7 日天气调整弹性行程","重点 9/27 风力、9/29 云量、9/30 徒步路况",0],
+  ["前1周","wk1","打印/截图所有凭证+签证页","船游轮渡租车确认单存相册，护照签证页复印",0],
+  ["前1周","wk1","准备行李","分层穿搭+防水登山鞋+欧标插头+备用电池+登山杖",0],
+  ["前1周","wk1","准备药品及晕船药","布洛芬、创可贴、防晒、热敷贴、晕船药",0]
+];
+const GRP_COLOR={done:"#5FB7A1",visa:"#E0894A",m13:"#D9A441",w24:"#5FB7A1",wk1:"#7F9CD0",trip:"#9A8FD0"};
+
+// ===== 渲染 =====
+function pill(s){
+  if(s.includes("|ok|"))return s.replace("|ok|",'<span class="tag t-ok">已订</span>');
+  if(s.includes("|tbd|"))return s.replace("|tbd|",'<span class="tag t-tbd">待确认</span>');
+  return s;
+}
+// 读取已保存的图片（base64 存 localStorage）
+let photos={};
+try{ photos=JSON.parse(localStorage.getItem("ice_photos")||"{}"); }catch(e){}
+function savePhotos(){ try{localStorage.setItem("ice_photos",JSON.stringify(photos));}catch(e){
+  alert("图片存储空间已满，请删除部分图片后再添加");} }
+
+let chkState={};
+try{ chkState=JSON.parse(localStorage.getItem("ice_chk")||"{}"); }catch(e){}
+const dayBox=document.getElementById("days");
+DAYS.forEach((dy,i)=>{
+  let imgHtml="";
+  if(dy.slots && dy.slots.length){
+    let cards="";
+    dy.slots.forEach((lbl,si)=>{
+      const pid=dy.d.replace("/","")+"_"+si;
+      cards+=`<div class="slot" data-pid="${pid}" data-lbl="${lbl}">
+        <div class="ph"><div class="plus">＋</div><div class="lbl">${lbl}</div></div>
+        <div class="cap">${lbl}</div>
+        <div class="del" data-del="${pid}">✕</div>
+      </div>`;
+    });
+    imgHtml=`<div class="imgrow">${cards}</div>`;
+  }
+  let chkHtml="";
+  if(dy.chk && dy.chk.length){
+    let items="";
+    dy.chk.forEach((c,ci)=>{
+      const cid="chk_"+dy.d.replace("/","")+"_"+ci;
+      const on = chkState[cid]===true;
+      items+=`<div class="chkitem ${on?'on':''}" data-cid="${cid}">
+        <div class="cc">✓</div><span>${c}</span></div>`;
+    });
+    chkHtml=`<div class="chkbox"><div class="ct">⏰ 出发前检查</div>${items}</div>`;
+  }
+  let rows="";
+  dy.rows.forEach(r=>{
+    if(r[0]==="__detail"){ rows+=`<div class="detail">${r[1]}</div>`; }
+    else{ rows+=`<div class="ln"><div class="ln-l">${r[0]}</div><div class="ln-c">${pill(r[1])}</div></div>`; }
+  });
+  dayBox.insertAdjacentHTML("beforeend",`
+    <div class="day" data-i="${i}">
+      <div class="day-h">
+        <div class="day-date">${dy.d}</div>
+        <div class="day-t">${dy.t}</div>
+        <div class="day-pace">${dy.p}</div>
+        <div class="chev">▶</div>
+      </div>
+      <div class="day-body"><div class="day-inner">${imgHtml}${chkHtml}${rows}</div></div>
+    </div>`);
+});
+
+// 每日检查勾选
+function bindChk(){
+  document.querySelectorAll(".chkitem").forEach(el=>{
+    el.onclick=ev=>{
+      ev.stopPropagation();
+      const cid=el.dataset.cid;
+      chkState[cid]=!(chkState[cid]===true);
+      el.classList.toggle("on",chkState[cid]);
+      try{localStorage.setItem("ice_chk",JSON.stringify(chkState));}catch(e){}
+    };
+  });
+}
+bindChk();
+
+// 隐藏的文件选择器
+const fileInput=document.createElement("input");
+fileInput.type="file"; fileInput.accept="image/*";
+// 注意：iOS Safari 不允许触发 display:none 的 input.click()
+// 用绝对定位 + 透明的方式隐藏，保持可交互
+fileInput.style.cssText="position:fixed;left:-9999px;top:-9999px;opacity:0;width:1px;height:1px;";
+document.body.appendChild(fileInput);
+let activeSlot=null;
+
+function paintSlot(slot){
+  const pid=slot.dataset.pid;
+  if(photos[pid]){
+    let im=slot.querySelector("img");
+    if(!im){ im=document.createElement("img"); slot.insertBefore(im,slot.firstChild); }
+    im.src=photos[pid];
+    slot.classList.add("filled");
+  }else{
+    const im=slot.querySelector("img"); if(im) im.remove();
+    slot.classList.remove("filled");
+  }
+}
+document.querySelectorAll(".slot").forEach(paintSlot);
+
+document.querySelectorAll(".slot").forEach(slot=>{
+  slot.addEventListener("click",e=>{
+    if(e.target.dataset.del!==undefined){
+      const pid=e.target.dataset.del;
+      delete photos[pid]; savePhotos(); paintSlot(slot);
+      return;
+    }
+    activeSlot=slot;
+    fileInput.value="";
+    fileInput.click();
+  });
+});
+
+fileInput.addEventListener("change",()=>{
+  const f=fileInput.files[0];
+  if(!f||!activeSlot) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    // 压缩图片到合理尺寸再存
+    const img=new Image();
+    img.onload=()=>{
+      const max=900;
+      let w=img.width,h=img.height;
+      if(w>max||h>max){ const r=Math.min(max/w,max/h); w=w*r|0; h=h*r|0; }
+      const cv=document.createElement("canvas");
+      cv.width=w; cv.height=h;
+      cv.getContext("2d").drawImage(img,0,0,w,h);
+      const data=cv.toDataURL("image/jpeg",0.72);
+      photos[activeSlot.dataset.pid]=data;
+      savePhotos();
+      paintSlot(activeSlot);
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(f);
+});
+document.querySelectorAll(".day-h").forEach(h=>{
+  h.onclick=()=>h.parentElement.classList.toggle("open");
+});
+document.querySelector(".day").classList.add("open");
+
+// Todo
+let state={};
+try{ state=JSON.parse(localStorage.getItem("ice_todo")||"{}"); }catch(e){}
+function saveState(){ try{localStorage.setItem("ice_todo",JSON.stringify(state));}catch(e){} }
+const tBox=document.getElementById("todos");
+function renderTodos(){
+  tBox.innerHTML="";
+  const groups=[...new Set(TODOS.map(t=>t[0]))];
+  let dn=0,tt=TODOS.length;
+  groups.forEach(g=>{
+    const items=TODOS.filter(t=>t[0]===g);
+    const key0=items[0][1];
+    let html=`<div class="todo-grp"><div class="grp-h"><span class="dot" style="background:${GRP_COLOR[key0]}"></span>${g}</div>`;
+    items.forEach((t,idx)=>{
+      const id=g+"_"+idx;
+      const isDone = t[1]==="done" ? (state[id]!==false) : (state[id]===true);
+      if(isDone)dn++;
+      html+=`<div class="todo ${isDone?'done':''} ${t[4]?'todo-urgent':''}" data-id="${id}">
+        <div class="cb">✓</div>
+        <div class="todo-b"><div class="todo-t">${t[2]}</div><div class="todo-n">${t[3]}</div></div>
+      </div>`;
+    });
+    html+=`</div>`;
+    tBox.insertAdjacentHTML("beforeend",html);
+  });
+  document.getElementById("dn").textContent=dn;
+  document.getElementById("tt").textContent=tt;
+  document.getElementById("pf").style.width=(dn/tt*100)+"%";
+  document.querySelectorAll(".todo").forEach(el=>{
+    el.onclick=()=>{
+      const id=el.dataset.id;
+      const cur=el.classList.contains("done");
+      state[id]=!cur ? true : false;
+      saveState(); renderTodos();
+    };
+  });
+}
+renderTodos();
+
+// 一级导航（底部）
+function go(p){
+  document.querySelectorAll(".pgroup").forEach(x=>x.classList.toggle("active",x.id===p));
+  document.querySelectorAll(".bn").forEach(x=>x.classList.toggle("active",x.dataset.p===p));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".bn").forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+// 二级导航（页面顶部）
+document.querySelectorAll(".subtab").forEach(st=>{
+  st.onclick=()=>{
+    const grp=st.closest(".pgroup");
+    const s=st.dataset.s;
+    grp.querySelectorAll(".subtab").forEach(x=>x.classList.toggle("active",x===st));
+    grp.querySelectorAll(".subpage").forEach(x=>x.classList.toggle("active",x.id===s));
+    window.scrollTo(0,0);
+  };
+});
+
+// Countdown
+const dep=new Date(2026,8,25);
+const diff=Math.ceil((dep-new Date())/86400000);
+document.getElementById("cd").textContent=diff>0?diff:0;
+
+// ===== 备忘页 =====
+// 关键信息卡：保单号输入
+const polIn=document.getElementById("m_pol");
+try{ polIn.value=localStorage.getItem("ice_pol")||""; }catch(e){}
+polIn.addEventListener("input",()=>{ try{localStorage.setItem("ice_pol",polIn.value);}catch(e){} });
+
+// 凭证图位（复用 photos 机制，独立 key 前缀 v_）
+const VOUCHERS=[["机票","v_air"],["租车确认单","v_car"],["轮渡 voucher","v_ferry"],["船游 voucher","v_boat"],["保险单","v_ins"]];
+const vBox=document.getElementById("vouchers");
+VOUCHERS.forEach(([lbl,pid])=>{
+  vBox.insertAdjacentHTML("beforeend",`<div class="slot" data-pid="${pid}" data-lbl="${lbl}">
+    <div class="ph"><div class="plus">＋</div><div class="lbl">${lbl}</div></div>
+    <div class="cap">${lbl}</div><div class="del" data-del="${pid}">✕</div></div>`);
+});
+vBox.querySelectorAll(".slot").forEach(slot=>{
+  paintSlot(slot);
+  slot.addEventListener("click",e=>{
+    if(e.target.dataset.del!==undefined){
+      delete photos[e.target.dataset.del]; savePhotos(); paintSlot(slot); return;
+    }
+    activeSlot=slot; fileInput.value=""; fileInput.click();
+  });
+});
+
+// 花费记录
+let exps=null;
+try{ exps=JSON.parse(localStorage.getItem("ice_exp")); }catch(e){}
+if(!exps){ exps=[
+  {n:"机票",a:19334,pre:1},{n:"租车",a:9800,pre:1},
+  {n:"酒店（6 家合计）",a:14547,pre:1},
+  {n:"冰河湖船游",a:1820,pre:1},{n:"西人岛轮渡",a:1000,pre:1}
+]; }
+// 自动迁移：已存旧数据若缺"酒店"项，补上一次（用标志位防重复）
+try{
+  if(!localStorage.getItem("ice_exp_v2_hotel")){
+    const hasHotel = exps.some(e=>e && e.n && e.n.indexOf("酒店")>=0);
+    if(!hasHotel){
+      // 插在租车后面
+      const idx = exps.findIndex(e=>e.n==="租车");
+      const hotelItem = {n:"酒店（6 家合计）",a:14547,pre:1};
+      if(idx>=0) exps.splice(idx+1,0,hotelItem); else exps.push(hotelItem);
+    }
+    localStorage.setItem("ice_exp_v2_hotel","1");
+    localStorage.setItem("ice_exp",JSON.stringify(exps));
+  }
+}catch(e){}
+function saveExp(){ try{localStorage.setItem("ice_exp",JSON.stringify(exps));}catch(e){} }
+function renderExp(){
+  const box=document.getElementById("exp_list"); box.innerHTML="";
+  let total=0;
+  exps.forEach((e,idx)=>{
+    total+=Number(e.a)||0;
+    box.insertAdjacentHTML("beforeend",`<div class="exp-item ${e.pre?'pre':''}">
+      <span class="en">${e.n}</span>
+      <span class="ea">¥${(Number(e.a)||0).toLocaleString()}</span>
+      <span class="ex" data-ei="${idx}">✕</span></div>`);
+  });
+  document.getElementById("exp_total").textContent="¥"+total.toLocaleString();
+  document.getElementById("exp_avg").textContent="¥"+Math.round(total/2).toLocaleString();
+  box.querySelectorAll(".ex").forEach(x=>{
+    x.onclick=()=>{ exps.splice(+x.dataset.ei,1); saveExp(); renderExp(); };
+  });
+}
+renderExp();
+document.getElementById("ex_btn").onclick=()=>{
+  const n=document.getElementById("ex_name").value.trim();
+  const a=parseFloat(document.getElementById("ex_amt").value);
+  if(!n||!(a>0)){ return; }
+  exps.push({n:n,a:a,pre:0}); saveExp(); renderExp();
+  document.getElementById("ex_name").value="";
+  document.getElementById("ex_amt").value="";
+};
+</script>
+</body>
+</html>
